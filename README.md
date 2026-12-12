@@ -4,7 +4,7 @@ Application mobile multiplateforme (Android et iOS) développée en **React Nati
 
 ## Équipe du projet
 
-- **WAHBI Mohamed Amine** (Responsable du groupe)
+- **WAHBI Mohamed Amine** 
 - **ZAARI Anass**
 - **OUAKI Youness**
 
