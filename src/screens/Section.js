@@ -12,6 +12,7 @@ import {
   saveRecord,
 } from '../lib/records';
 import { messageErreur } from '../lib/errors';
+import { summarizeFees } from '../lib/finance';
 import { normalizedForm, validateForm } from '../lib/validation';
 import { formatMad, hearingUrgencyBadge } from './Home';
 import {
@@ -147,7 +148,7 @@ function ChoiceList({ title, choices, selected, onSelect, labelKey }) {
 
 function Settings({ navigation }) {
   const { firm, member, signOut } = useSession();
-  const { darkMode, toggleDarkMode } = usePreferences();
+  const { compact, darkMode, toggleCompact, toggleDarkMode } = usePreferences();
   const [error, setError] = useState('');
   const [cacheNotice, setCacheNotice] = useState('');
   const perms = permissionsForRole(member?.role);
@@ -189,12 +190,17 @@ function Settings({ navigation }) {
       <Card style={{ gap: space.sm }}>
         <ThemedText variant="sectionTitle">Apparence (stockage local AsyncStorage)</ThemedText>
         <ThemedText variant="muted">
-          Ce thème est enregistré sur votre téléphone et conservé après redémarrage.
+          Ces préférences sont enregistrées sur votre téléphone et conservées après redémarrage.
         </ThemedText>
         <Button
           title={darkMode ? '☀️ Passer en mode clair' : '🌙 Activer le mode sombre'}
           variant="secondary"
           onPress={() => toggleDarkMode().catch((cause) => setError(messageErreur(cause)))}
+        />
+        <Button
+          title={compact ? 'Affichage : Compact (toucher pour Confortable)' : 'Affichage : Confortable (toucher pour Compact)'}
+          variant="secondary"
+          onPress={() => toggleCompact().catch((cause) => setError(messageErreur(cause)))}
         />
       </Card>
 
@@ -227,6 +233,7 @@ function Settings({ navigation }) {
 export default function Section({ route, navigation }) {
   const { section, prefillRelationId, autoOpenCreate } = route.params || {};
   const { session, member, firm } = useSession();
+  const { compact } = usePreferences();
   const { colors } = useTheme();
   const def = definitions[section];
   const perms = permissionsForRole(member?.role);
@@ -409,9 +416,7 @@ export default function Section({ route, navigation }) {
 
   const financeSummary = useMemo(() => {
     if (section !== 'finances') return null;
-    const total = records.reduce((sum, item) => sum + (Number(item.agreed_amount) || 0), 0);
-    const uniqueCases = new Set(records.map((item) => item.case_id).filter(Boolean)).size;
-    return { total, uniqueCases };
+    return summarizeFees(records);
   }, [records, section]);
 
   if (!session) return null;
@@ -663,12 +668,12 @@ export default function Section({ route, navigation }) {
                   justifyContent: 'space-between',
                   alignItems: 'flex-start',
                   gap: space.md,
-                  padding: space.lg,
+                  padding: compact ? space.md : space.lg,
                 }}
               >
-                <View style={{ flex: 1, minWidth: 185, gap: 4 }}>
+                <View style={{ flex: 1, minWidth: 185, gap: compact ? 2 : 4 }}>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm }}>
-                    <ThemedText variant="sectionTitle" style={{ fontSize: 18 }}>
+                    <ThemedText variant="sectionTitle" style={{ fontSize: compact ? 16 : 18 }}>
                       {labelFor(item)}
                     </ThemedText>
                     {Boolean(caseMeta) && <Badge variant={caseMeta.variant}>{caseMeta.label}</Badge>}
