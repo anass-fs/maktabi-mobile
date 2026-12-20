@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { backend, configured } from '../lib/backend';
 import { usePreferences } from '../context/Preferences';
 import {
+  BrandLogo,
   Button,
   Card,
   Divider,
   Field,
+  IconBadge,
   LoadingState,
   Page,
   ThemedText,
@@ -106,7 +108,7 @@ export default function SignUp({ navigation }) {
     return (
       <Page>
         <View style={[styles.center, { marginTop: space.xxl, gap: space.sm }]}>
-          <Text style={{ fontSize: 52 }}>✉️</Text>
+          <IconBadge name="mail-outline" size={64} iconSize={30} />
           <ThemedText variant="title">Vérifiez votre e-mail</ThemedText>
         </View>
         <Divider />
@@ -127,7 +129,7 @@ export default function SignUp({ navigation }) {
   return (
     <Page>
       <View style={[styles.center, { marginTop: space.lg, gap: space.xs }]}>
-        <Text style={{ fontSize: 44 }}>⚖️</Text>
+        <BrandLogo size={58} />
         <ThemedText variant="title">Créer un cabinet</ThemedText>
         <ThemedText variant="muted" style={{ textAlign: 'center' }}>
           Créez votre compte propriétaire et votre espace cabinet
@@ -176,6 +178,7 @@ export default function SignUp({ navigation }) {
         {Boolean(error) && <ThemedText variant="error">{error}</ThemedText>}
         <Button
           title={busy ? 'Création en cours...' : 'Créer le compte et le cabinet'}
+          icon="briefcase-outline"
           disabled={busy}
           onPress={signUp}
           loading={busy}

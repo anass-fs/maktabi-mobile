@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { usePreferences } from './context/Preferences';
 
 // =============================================================================
@@ -118,6 +119,59 @@ export const styles = StyleSheet.create({
 });
 
 // =============================================================================
+// ICÔNES VECTORIELLES PROFESSIONNELLES (@expo/vector-icons)
+// =============================================================================
+
+export function Icon({ name, size = 20, color, style }) {
+  const { colors } = useTheme();
+  return <Ionicons name={name} size={size} color={color || colors.ink} style={style} />;
+}
+
+export function IconBadge({ name, size = 42, iconSize = 20, style }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: radius.md,
+          backgroundColor: colors.goldLight,
+          borderWidth: 1,
+          borderColor: colors.border,
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
+        style,
+      ]}
+    >
+      <Ionicons name={name} size={iconSize} color={colors.gold} />
+    </View>
+  );
+}
+
+export function BrandLogo({ size = 64 }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius.xl,
+        backgroundColor: colors.headerBg,
+        borderWidth: 2,
+        borderColor: colors.gold,
+        justifyContent: 'center',
+        alignItems: 'center',
+        ...shadow.md,
+      }}
+    >
+      <MaterialCommunityIcons name="scale-balance" size={Math.round(size * 0.5)} color="#d4a857" />
+    </View>
+  );
+}
+
+// =============================================================================
 // COMPOSANTS RÉUTILISABLES (compatibles Mode Clair & Mode Sombre)
 // =============================================================================
 
@@ -191,7 +245,16 @@ export function Card({ children, style, onPress, ...props }) {
   );
 }
 
-export function Button({ title, onPress, disabled, variant = 'primary', loading, style, children }) {
+export function Button({
+  title,
+  icon,
+  onPress,
+  disabled,
+  variant = 'primary',
+  loading,
+  style,
+  children,
+}) {
   const { colors } = useTheme();
   const variantStyles = {
     primary: [
@@ -200,6 +263,8 @@ export function Button({ title, onPress, disabled, variant = 'primary', loading,
         paddingVertical: space.md,
         paddingHorizontal: space.xl,
         borderRadius: radius.md,
+        flexDirection: 'row',
+        gap: space.sm,
         alignItems: 'center',
         justifyContent: 'center',
         ...shadow.sm,
@@ -212,6 +277,8 @@ export function Button({ title, onPress, disabled, variant = 'primary', loading,
         paddingVertical: space.md,
         paddingHorizontal: space.xl,
         borderRadius: radius.md,
+        flexDirection: 'row',
+        gap: space.sm,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
@@ -225,6 +292,8 @@ export function Button({ title, onPress, disabled, variant = 'primary', loading,
         paddingVertical: space.md,
         paddingHorizontal: space.xl,
         borderRadius: radius.md,
+        flexDirection: 'row',
+        gap: space.sm,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
@@ -236,6 +305,8 @@ export function Button({ title, onPress, disabled, variant = 'primary', loading,
       {
         paddingVertical: space.sm,
         paddingHorizontal: space.md,
+        flexDirection: 'row',
+        gap: space.xs + 2,
         alignItems: 'center',
         justifyContent: 'center',
       },
@@ -259,7 +330,12 @@ export function Button({ title, onPress, disabled, variant = 'primary', loading,
           color={variant === 'primary' ? colors.primaryBtnText : colors.ink}
         />
       ) : (
-        children || <Text style={txtStyle}>{title}</Text>
+        children || (
+          <>
+            {Boolean(icon) && <Ionicons name={icon} size={18} color={txtStyle.color} />}
+            <Text style={txtStyle}>{title}</Text>
+          </>
+        )
       )}
     </Pressable>
   );
@@ -327,7 +403,7 @@ export function SearchBar({ value, onChangeText, placeholder = 'Rechercher...', 
         gap: space.sm,
       }}
     >
-      <Text style={{ fontSize: 16 }}>🔍</Text>
+      <Ionicons name="search-outline" size={18} color={colors.muted} />
       <TextInput
         style={{ flex: 1, ...typo.body, color: colors.ink, paddingVertical: space.sm }}
         value={value}
@@ -338,7 +414,7 @@ export function SearchBar({ value, onChangeText, placeholder = 'Rechercher...', 
       />
       {Boolean(value) && Boolean(onClear) && (
         <Pressable onPress={onClear} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <ThemedText variant="muted">✕</ThemedText>
+          <Ionicons name="close-circle" size={18} color={colors.muted} />
         </Pressable>
       )}
     </View>
@@ -385,10 +461,10 @@ export function StatCard({ label, value, icon, onPress }) {
   return (
     <Card onPress={onPress} style={{ flex: 1, minWidth: 145 }}>
       <View style={styles.rowCenter}>
-        {Boolean(icon) && <Text style={{ fontSize: 24 }}>{icon}</Text>}
+        {Boolean(icon) && <IconBadge name={icon} size={40} iconSize={19} />}
         <View style={{ flex: 1 }}>
           <ThemedText variant="muted">{label}</ThemedText>
-          <ThemedText variant="sectionTitle" style={{ fontSize: 20, fontWeight: '700' }}>
+          <ThemedText variant="sectionTitle" style={{ fontSize: 19, fontWeight: '700' }}>
             {value}
           </ThemedText>
         </View>
@@ -425,10 +501,10 @@ export function Badge({ children, variant = 'primary', style }) {
   );
 }
 
-export function EmptyState({ title, message, actionLabel, onAction, icon }) {
+export function EmptyState({ title, message, actionLabel, onAction, icon = 'folder-open-outline' }) {
   return (
     <Card style={[styles.center, { padding: space.xxxl, gap: space.md }]}>
-      {Boolean(icon) && <Text style={{ fontSize: 44 }}>{icon}</Text>}
+      {Boolean(icon) && <IconBadge name={icon} size={54} iconSize={26} />}
       <ThemedText variant="sectionTitle" style={{ textAlign: 'center' }}>
         {title}
       </ThemedText>
@@ -436,7 +512,7 @@ export function EmptyState({ title, message, actionLabel, onAction, icon }) {
         {message}
       </ThemedText>
       {Boolean(actionLabel) && Boolean(onAction) && (
-        <Button title={actionLabel} onPress={onAction} variant="primary" />
+        <Button title={actionLabel} icon="add-outline" onPress={onAction} variant="primary" />
       )}
     </Card>
   );

@@ -12,17 +12,20 @@ import {
   Card,
   Divider,
   EmptyState,
+  Icon,
   LoadingState,
   Page,
   StatCard,
   ThemedText,
   space,
   styles,
+  useTheme,
 } from '../ui';
 
 export default function Detail({ route, navigation }) {
   const { kind, id } = route.params || {};
   const { firm, member } = useSession();
+  const { colors } = useTheme();
   const perms = permissionsForRole(member?.role);
 
   const [loading, setLoading] = useState(true);
@@ -95,6 +98,7 @@ export default function Detail({ route, navigation }) {
       return (
         <Page>
           <EmptyState
+            icon="people-outline"
             title="Client introuvable"
             message={error || 'Ce client a été supprimé ou est inaccessible.'}
             actionLabel="Retour aux clients"
@@ -122,14 +126,16 @@ export default function Detail({ route, navigation }) {
             <View style={[styles.row, { marginTop: space.xs }]}>
               {Boolean(client.phone) && (
                 <Button
-                  title="📞 Appeler"
+                  title="Appeler"
+                  icon="call-outline"
                   variant="secondary"
                   onPress={() => openExternalUrl(`tel:${client.phone}`)}
                 />
               )}
               {Boolean(client.email) && (
                 <Button
-                  title="✉️ Envoyer un e-mail"
+                  title="Envoyer un e-mail"
+                  icon="mail-outline"
                   variant="secondary"
                   onPress={() => openExternalUrl(`mailto:${client.email}`)}
                 />
@@ -155,7 +161,8 @@ export default function Detail({ route, navigation }) {
           </ThemedText>
           {perms.canCreate && (
             <Button
-              title="+ Nouveau dossier"
+              title="Nouveau dossier"
+              icon="add-outline"
               variant="primary"
               onPress={() =>
                 navigation.navigate('cases', {
@@ -170,6 +177,7 @@ export default function Detail({ route, navigation }) {
 
         {clientCases.length === 0 ? (
           <EmptyState
+            icon="folder-open-outline"
             title="Aucun dossier rattaché"
             message="Ce client n'a encore aucun dossier enregistré."
           />
@@ -220,6 +228,7 @@ export default function Detail({ route, navigation }) {
     return (
       <Page>
         <EmptyState
+          icon="folder-open-outline"
           title="Dossier introuvable"
           message={error || 'Ce dossier a été supprimé ou est inaccessible.'}
           actionLabel="Retour aux dossiers"
@@ -276,13 +285,16 @@ export default function Detail({ route, navigation }) {
               <ThemedText variant="muted">{client.phone}</ThemedText>
             )}
           </View>
-          <ThemedText variant="muted">Voir client →</ThemedText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <ThemedText variant="muted">Voir client</ThemedText>
+            <Icon name="chevron-forward" size={16} color={colors.muted} />
+          </View>
         </Card>
       )}
 
       <View style={styles.row}>
-        <StatCard label="Audiences" value={caseHearings.length} icon="📅" />
-        <StatCard label="Honoraires" value={formatMad(totalCaseFees)} icon="💰" />
+        <StatCard label="Audiences" value={caseHearings.length} icon="calendar-outline" />
+        <StatCard label="Honoraires" value={formatMad(totalCaseFees)} icon="wallet-outline" />
       </View>
 
       {Boolean(error) && <ThemedText variant="error">{error}</ThemedText>}
@@ -302,7 +314,8 @@ export default function Detail({ route, navigation }) {
         </ThemedText>
         {perms.canCreate && (
           <Button
-            title="+ Audience"
+            title="Audience"
+            icon="add-outline"
             variant="secondary"
             onPress={() =>
               navigation.navigate('hearings', {
@@ -364,7 +377,8 @@ export default function Detail({ route, navigation }) {
         </ThemedText>
         {perms.canCreate && (
           <Button
-            title="+ Honoraires"
+            title="Honoraires"
+            icon="add-outline"
             variant="secondary"
             onPress={() =>
               navigation.navigate('finances', {

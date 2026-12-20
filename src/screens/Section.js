@@ -22,6 +22,7 @@ import {
   EmptyState,
   Field,
   FilterChips,
+  Icon,
   LoadingState,
   Page,
   SearchBar,
@@ -42,6 +43,7 @@ export const CASE_STATUS_META = {
 const definitions = {
   clients: {
     title: 'Clients',
+    icon: 'people-outline',
     emptyTitle: 'Aucun client',
     emptyItem: 'client',
     table: 'clients',
@@ -56,6 +58,7 @@ const definitions = {
   },
   cases: {
     title: 'Dossiers',
+    icon: 'folder-open-outline',
     emptyTitle: 'Aucun dossier',
     emptyItem: 'dossier',
     table: 'cases',
@@ -71,6 +74,7 @@ const definitions = {
   },
   hearings: {
     title: 'Agenda et audiences',
+    icon: 'calendar-outline',
     emptyTitle: 'Aucune audience',
     emptyItem: 'audience',
     table: 'hearings',
@@ -86,6 +90,7 @@ const definitions = {
   },
   finances: {
     title: 'Honoraires et finances',
+    icon: 'wallet-outline',
     emptyTitle: 'Aucun honoraire',
     emptyItem: 'honoraire',
     table: 'case_fees',
@@ -125,6 +130,9 @@ function ChoiceList({ title, choices, selected, onSelect, labelKey }) {
               accessibilityRole="button"
               onPress={() => onSelect(item.id)}
               style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: space.sm,
                 backgroundColor: isSelected ? colors.goldLight : colors.inputBg,
                 borderColor: isSelected ? colors.gold : colors.border,
                 borderWidth: isSelected ? 2 : 1,
@@ -133,8 +141,8 @@ function ChoiceList({ title, choices, selected, onSelect, labelKey }) {
                 paddingVertical: space.sm + 2,
               }}
             >
+              {isSelected && <Icon name="checkmark-circle" size={18} color={colors.gold} />}
               <ThemedText variant="body" style={{ fontWeight: isSelected ? '700' : '400' }}>
-                {isSelected ? '✓ ' : ''}
                 {item[labelKey]}
               </ThemedText>
             </Pressable>
@@ -192,7 +200,8 @@ function Settings({ navigation }) {
           Ce thème est enregistré sur votre téléphone et conservé après redémarrage.
         </ThemedText>
         <Button
-          title={darkMode ? '☀️ Passer en mode clair' : '🌙 Activer le mode sombre'}
+          title={darkMode ? 'Passer en mode clair' : 'Activer le mode sombre'}
+          icon={darkMode ? 'sunny-outline' : 'moon-outline'}
           variant="secondary"
           onPress={() => toggleDarkMode().catch((cause) => setError(messageErreur(cause)))}
         />
@@ -204,7 +213,12 @@ function Settings({ navigation }) {
           Les listes du cabinet sont mises en cache localement pour rester consultables en cas de
           coupure réseau momentanée.
         </ThemedText>
-        <Button title="Vider le cache local" variant="secondary" onPress={handleClearCache} />
+        <Button
+          title="Vider le cache local"
+          icon="trash-outline"
+          variant="secondary"
+          onPress={handleClearCache}
+        />
         {Boolean(cacheNotice) && <ThemedText variant="success">{cacheNotice}</ThemedText>}
       </Card>
 
@@ -213,6 +227,7 @@ function Settings({ navigation }) {
       <Divider />
       <Button
         title="Se déconnecter"
+        icon="log-out-outline"
         variant="danger"
         onPress={() =>
           signOut()
@@ -447,7 +462,12 @@ export default function Section({ route, navigation }) {
           {def.title}
         </ThemedText>
         {perms.canCreate && !showForm && (
-          <Button title="+ Ajouter" variant="primary" onPress={() => openForm()} />
+          <Button
+            title="Ajouter"
+            icon="add-outline"
+            variant="primary"
+            onPress={() => openForm()}
+          />
         )}
       </View>
 
@@ -461,8 +481,16 @@ export default function Section({ route, navigation }) {
 
       {section === 'finances' && financeSummary && (
         <View style={styles.row}>
-          <StatCard label="Total convenu" value={formatMad(financeSummary.total)} icon="💰" />
-          <StatCard label="Dossiers facturés" value={financeSummary.uniqueCases} icon="📁" />
+          <StatCard
+            label="Total convenu"
+            value={formatMad(financeSummary.total)}
+            icon="wallet-outline"
+          />
+          <StatCard
+            label="Dossiers facturés"
+            value={financeSummary.uniqueCases}
+            icon="folder-open-outline"
+          />
         </View>
       )}
 
@@ -538,6 +566,7 @@ export default function Section({ route, navigation }) {
                 <Field key={key} label={label}>
                   <Button
                     variant="secondary"
+                    icon="calendar-outline"
                     title={form[key] || 'Choisir la date'}
                     onPress={() => openDatePicker(key)}
                     style={{ width: '100%' }}
@@ -550,6 +579,7 @@ export default function Section({ route, navigation }) {
                 <Field key={key} label={label}>
                   <Button
                     variant="secondary"
+                    icon="time-outline"
                     title={form[key] || "Choisir l'heure"}
                     onPress={() => openDatePicker(key)}
                     style={{ width: '100%' }}
@@ -575,6 +605,7 @@ export default function Section({ route, navigation }) {
           <View style={styles.row}>
             <Button
               title={busy ? 'Enregistrement...' : 'Enregistrer'}
+              icon="checkmark-circle-outline"
               disabled={busy}
               onPress={save}
               loading={busy}
@@ -625,13 +656,18 @@ export default function Section({ route, navigation }) {
         <LoadingState message="Chargement..." />
       ) : filteredRecords.length === 0 ? (
         <EmptyState
-          title={searchTerm || statusFilter !== 'all' || hearingFilter !== 'all' ? 'Aucun résultat' : def.emptyTitle}
+          icon={def.icon}
+          title={
+            searchTerm || statusFilter !== 'all' || hearingFilter !== 'all'
+              ? 'Aucun résultat'
+              : def.emptyTitle
+          }
           message={
             searchTerm
               ? `Aucun résultat pour "${searchTerm}".`
               : `Commencez par ajouter un ${def.emptyItem}.`
           }
-          actionLabel={perms.canCreate ? '+ Ajouter' : null}
+          actionLabel={perms.canCreate ? 'Ajouter' : null}
           onAction={perms.canCreate ? () => openForm() : null}
         />
       ) : (
@@ -710,9 +746,12 @@ export default function Section({ route, navigation }) {
                     </ThemedText>
                   )}
                   {canOpenDetail && (
-                    <ThemedText variant="caption" color={colors.gold} style={{ marginTop: 2 }}>
-                      Voir la fiche complète →
-                    </ThemedText>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                      <ThemedText variant="caption" color={colors.gold}>
+                        Voir la fiche complète
+                      </ThemedText>
+                      <Icon name="chevron-forward" size={14} color={colors.gold} />
+                    </View>
                   )}
                 </View>
 
@@ -721,6 +760,7 @@ export default function Section({ route, navigation }) {
                     {perms.canUpdate && (
                       <Button
                         title="Modifier"
+                        icon="create-outline"
                         variant="ghost"
                         onPress={() => openForm(item)}
                         style={{ paddingHorizontal: space.sm }}
@@ -729,6 +769,7 @@ export default function Section({ route, navigation }) {
                     {perms.canDelete && (
                       <Button
                         title="Supprimer"
+                        icon="trash-outline"
                         variant="ghost"
                         onPress={() => setConfirmId(item.id)}
                         style={{ paddingHorizontal: space.sm }}
@@ -752,6 +793,7 @@ export default function Section({ route, navigation }) {
                     <View style={styles.row}>
                       <Button
                         title="Confirmer"
+                        icon="trash-outline"
                         variant="danger"
                         disabled={busy}
                         onPress={() => remove(item.id)}
@@ -773,6 +815,7 @@ export default function Section({ route, navigation }) {
       <Divider />
       <Button
         title="Actualiser"
+        icon="refresh-outline"
         variant="secondary"
         onPress={refresh}
         disabled={loadingRecords || busy}

@@ -7,10 +7,13 @@ import { useSession } from '../context/Session';
 import { usePreferences } from '../context/Preferences';
 import {
   Badge,
+  BrandLogo,
   Button,
   Card,
   Divider,
   Field,
+  Icon,
+  IconBadge,
   LoadingState,
   Page,
   StatCard,
@@ -23,11 +26,11 @@ import {
 import { messageErreur } from '../lib/errors';
 
 const modules = [
-  ['clients', 'Clients', '👥', 'Coordonnées, CIN et dossiers rattachés'],
-  ['cases', 'Dossiers', '📁', 'Suivi par statut, tribunal et partie adverse'],
-  ['hearings', 'Agenda et audiences', '📅', 'Dates, heures et alertes des audiences'],
-  ['finances', 'Honoraires et finances', '💰', 'Montants convenus et total en MAD'],
-  ['settings', 'Paramètres', '⚙️', 'Mode sombre, cache hors-ligne et session'],
+  ['clients', 'Clients', 'people-outline', 'Coordonnées, CIN et dossiers rattachés'],
+  ['cases', 'Dossiers', 'folder-open-outline', 'Suivi par statut, tribunal et partie adverse'],
+  ['hearings', 'Agenda et audiences', 'calendar-outline', 'Dates, heures et alertes des audiences'],
+  ['finances', 'Honoraires et finances', 'wallet-outline', 'Montants convenus et total en MAD'],
+  ['settings', 'Paramètres', 'settings-outline', 'Mode sombre, cache hors-ligne et session'],
 ];
 
 function localIsoDate(offsetDays = 0) {
@@ -146,7 +149,7 @@ export default function Home({ navigation }) {
     return (
       <Page>
         <View style={[styles.center, { marginTop: space.xxl, gap: space.sm }]}>
-          <Text style={{ fontSize: 54 }}>⚖️</Text>
+          <BrandLogo size={68} />
           <ThemedText variant="title">Maktabi</ThemedText>
           <ThemedText variant="muted" style={{ textAlign: 'center' }}>
             Gestion mobile d&apos;un cabinet d&apos;avocats
@@ -177,6 +180,7 @@ export default function Home({ navigation }) {
             {Boolean(error) && <ThemedText variant="error">{error}</ThemedText>}
             <Button
               title={busy ? 'Connexion en cours...' : 'Se connecter'}
+              icon="shield-checkmark-outline"
               disabled={busy || !email.trim() || !password}
               onPress={login}
               loading={busy}
@@ -187,6 +191,7 @@ export default function Home({ navigation }) {
             </ThemedText>
             <Button
               title="Créer un compte et un cabinet"
+              icon="briefcase-outline"
               variant="secondary"
               onPress={() => navigation.navigate('Inscription')}
             />
@@ -214,6 +219,7 @@ export default function Home({ navigation }) {
           </ThemedText>
           <Button
             title="Se déconnecter"
+            icon="log-out-outline"
             variant="danger"
             onPress={() => signOut().catch((cause) => setError(messageErreur(cause)))}
           />
@@ -269,13 +275,13 @@ export default function Home({ navigation }) {
         <StatCard
           label="Clients"
           value={stats.clients}
-          icon="👥"
+          icon="people-outline"
           onPress={() => navigation.navigate('clients')}
         />
         <StatCard
           label="Dossiers en cours"
           value={stats.activeCases}
-          icon="📁"
+          icon="folder-open-outline"
           onPress={() => navigation.navigate('cases')}
         />
       </View>
@@ -283,13 +289,13 @@ export default function Home({ navigation }) {
         <StatCard
           label="Audiences à venir"
           value={stats.upcomingHearings}
-          icon="📅"
+          icon="calendar-outline"
           onPress={() => navigation.navigate('hearings')}
         />
         <StatCard
           label="Honoraires"
           value={formatMad(stats.totalFeesMad)}
-          icon="💰"
+          icon="wallet-outline"
           onPress={() => navigation.navigate('finances')}
         />
       </View>
@@ -339,20 +345,20 @@ export default function Home({ navigation }) {
       <Divider />
       <ThemedText variant="sectionTitle">Modules</ThemedText>
       <View style={{ gap: space.sm }}>
-        {modules.map(([route, title, icon, subtitle]) => (
+        {modules.map(([route, title, iconName, subtitle]) => (
           <Card
             key={route}
             onPress={() => navigation.navigate(route)}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
           >
-            <Text style={{ fontSize: 26 }}>{icon}</Text>
+            <IconBadge name={iconName} />
             <View style={{ flex: 1, gap: 2 }}>
               <ThemedText variant="body" style={{ fontWeight: '600' }}>
                 {title}
               </ThemedText>
               <ThemedText variant="muted">{subtitle}</ThemedText>
             </View>
-            <ThemedText variant="muted">→</ThemedText>
+            <Icon name="chevron-forward" size={18} color={colors.muted} />
           </Card>
         ))}
       </View>
@@ -360,6 +366,7 @@ export default function Home({ navigation }) {
       <Divider />
       <Button
         title="Se déconnecter"
+        icon="log-out-outline"
         variant="danger"
         onPress={() => signOut().catch((cause) => setError(messageErreur(cause)))}
       />
