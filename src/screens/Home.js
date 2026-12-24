@@ -64,6 +64,8 @@ export default function Home({ navigation }) {
   const [emailDraft, setEmailDraft] = useState(null);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetNotice, setResetNotice] = useState('');
   const email = emailDraft ?? lastEmail;
 
   const [stats, setStats] = useState({
@@ -125,6 +127,7 @@ export default function Home({ navigation }) {
   async function login() {
     setBusy(true);
     setError('');
+    setResetNotice('');
     try {
       const cleanEmail = email.trim();
       const { error: authError } = await backend.auth.signInWithPassword({
@@ -140,6 +143,33 @@ export default function Home({ navigation }) {
       setError(messageErreur(cause));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function forgotPassword() {
+    const cleanEmail = email.trim();
+    setError('');
+    setResetNotice('');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Saisissez une adresse e-mail valide pour réinitialiser votre mot de passe.');
+      return;
+    }
+    setResetBusy(true);
+    try {
+      const { error: resetError } = await backend.auth.resetPasswordForEmail(cleanEmail);
+      if (resetError) {
+        setError(messageErreur(resetError));
+      } else {
+        await saveLastEmail(cleanEmail).catch(() => {});
+        // Message volontairement générique : il ne révèle pas si un compte existe.
+        setResetNotice(
+          "Si un compte existe avec cette adresse, un e-mail de réinitialisation vient d'être envoyé. Vérifiez aussi vos spams."
+        );
+      }
+    } catch (cause) {
+      setError(messageErreur(cause));
+    } finally {
+      setResetBusy(false);
     }
   }
 
@@ -185,6 +215,19 @@ export default function Home({ navigation }) {
               onPress={login}
               loading={busy}
             />
+            <Button
+              title={resetBusy ? 'Envoi en cours...' : 'Mot de passe oublié ?'}
+              icon="mail-outline"
+              variant="ghost"
+              disabled={busy || resetBusy || !email.trim()}
+              onPress={forgotPassword}
+              loading={resetBusy}
+            />
+            {Boolean(resetNotice) && (
+              <ThemedText variant="muted" style={{ textAlign: 'center' }}>
+                {resetNotice}
+              </ThemedText>
+            )}
             <Divider />
             <ThemedText variant="muted" style={{ textAlign: 'center' }}>
               Nouveau cabinet sur Maktabi ?
